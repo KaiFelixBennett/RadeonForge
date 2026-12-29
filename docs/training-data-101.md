@@ -111,6 +111,15 @@ python scripts/make_dataset.py review --in data/sft.jsonl
 
 ---
 
+## Keep an eval set out of the training data — and out of the prompt
+
+Hold back a set of queries you **never** train on, and make sure none of them is printed as a worked
+example in your system prompt. An unfine-tuned model copies prompt examples verbatim (including their
+confidences), so an eval set that reuses them scores the base model far too high and hides what the
+fine-tune actually changed — on 2026-12-29 a base model scored 9/10 on such a set and 8/12 levels
+right on genuinely held-out queries. The minimal setup (held-out set, a contamination check, a
+scorer for any OpenAI-compatible endpoint) is in [examples/router-eval/](../examples/router-eval/).
+
 ## Then train on it
 
 Point your config's `dataset:` at the cleaned file and run the normal flow:
