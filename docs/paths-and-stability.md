@@ -57,5 +57,14 @@ rocminfo | grep -i gfx                            # should now list gfx1201
 ```
 You only need the Adrenalin **WSL2 driver present** (for `libdxcore.so` + `/dev/dxg`) — **any** recent version; the librocdxg matrix is intentionally driver-version-agnostic. **Verified 2026-06-15:** R9700 + Adrenalin **26.5.2** + ROCm 7.2.0 → installing `rocdxg-roct 1.2.0` made `rocminfo` list `gfx1201`. No downgrade.
 
+## Other cards: Strix Halo `gfx1151` (field note 2026-12-29)
+
+Nothing on this page was measured on `gfx1151`. What we know from serving work on a Ryzen AI Max+ 395
+(123 GiB unified memory, native Linux): the box is a *shared* GPU — image/video generation and the
+serving pool compete for the same GTT, so training needs a window where everything else is stopped, and
+every latency number is worthless if something else runs. Training on `gfx1151` is unverified; the two
+candidates are native Linux + ROCm 7.x and Track B (QVAC Vulkan LoRA). Serving is settled: Loom, not
+llama.cpp — see [serving-loom.md](serving-loom.md) and [VERSIONS.md](../VERSIONS.md).
+
 ## Sources
 AMD ROCm Radeon limitations (7.2.1, "No ML training support"); Phoronix "AMD Improves GPU Support Under WSL With Production ROCDXG" (2026-03-30); ggml-org/llama.cpp `docs/ops.md` (no Vulkan OUT_PROD) + issue #18805; github.com/tetherto/qvac-fabric-llm.cpp (GitHub API, 2026-06-15); Level1Techs R9700 gfx1201 QLoRA writeup (2026-06-03); LukeLamb/rdna4-ready; promptinjection.net AMD Strix Halo fine-tune guide (2026-05-11). Versions perishable — re-verify.

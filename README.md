@@ -227,6 +227,11 @@ Full reasoning: [docs/paths-and-stability.md](docs/paths-and-stability.md).
 
 ---
 
+> **On Strix Halo (`gfx1151`)?** Serving your fine-tune with [Loom](https://github.com/ROCm/hrx-system) beats llama.cpp
+> (0.8 B router: 263 vs ≈228 tok/s, 13k tok/s prefill; a routing call in 0.4 s). Read
+> [docs/serving-loom.md](docs/serving-loom.md) before you reuse a Loom card for your own weights — cards are bound
+> to the tensor-type mix they were built from (field note, 2026-12-29).
+
 ## 🪤 The two AMD traps we already solved for you
 
 Most "AMD can't train" horror stories come down to two silent failures on `gfx1201`. Both are

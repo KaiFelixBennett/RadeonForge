@@ -45,6 +45,25 @@ export PYTORCH_ALLOC_CONF=expandable_segments:True
 
 > ⚠️ **Gemma-4 on Track B is unverified.** QVAC's tested set is Gemma-3/Qwen-3. Gemma-4 is a new "unified" arch (June 2026) — test on a tiny model first, or use Track A for Gemma-4.
 
+## Serving on Strix Halo (gfx1151) — verified 2026-12-29, serving only
+
+Fine-tuning on `gfx1151` (Ryzen AI Max+ 395, 32–128 GiB unified memory) is **unverified** in this repo.
+What we did verify on 2026-12-29 is *serving* a fine-tuned 0.8 B router. Details and the
+tensor-type trap: [docs/serving-loom.md](docs/serving-loom.md).
+
+| Component | Version | Note |
+|---|---|---|
+| GPU / arch | Ryzen AI Max+ 395 · `gfx1151` · 123 GiB unified · Arch Linux, kernel amdgpu + GTT | native Linux, no WSL |
+| Loom SDK | `hrx-loom` 0.3.0 (PyPI) | `loom-fetch` + `loom-serve`; cards from huggingface.co/loom-fun |
+| gufo | 0.44.0 (container `ghcr.io/gufo-org/toolboxes/gufo-runtime:latest`, 2026-12-20) and 0.45.0 (2026-12-24) | no native `qwen35` provider in either; runs Loom packages |
+| llama.cpp | `b13368` Vulkan build | used only as quantizer and as the reference for correctness |
+| Quantizer facts | `llama-quantize`: `q8_0` fine; `q8_K` not a target; IQ types need `--imatrix` | 2026-12-29 |
+
+Training candidates for `gfx1151`, in the order we would try them: (1) native Linux + ROCm 7.x
+torch (Strix Halo is a supported ROCm target; the gfx1201 workarounds in `examples/gemma4-12b-qlora/train_qlora.py`
+are a starting point, not a proof), (2) Track B (QVAC Vulkan LoRA; listed for Qwen3 0.6/1.7/4B on gfx1201 — untested on
+gfx1151 and for Qwen3.5). Run `make smoke` first and send the dated report.
+
 ## Gemma-4-12B (model facts, verified 2026-06-15)
 
 | Fact | Value | Source |
