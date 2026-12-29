@@ -279,6 +279,7 @@ RadeonForge/
 │  ├─ progress_dashboard.py   ← the reusable live dashboard engine (stdlib only)
 │  └─ demo_dashboard.py       ← the no-GPU live demo (seeds data + simulates a run)
 ├─ examples/gemma4-12b-qlora/ ← the worked example: trainer, config, eval, export, charts
+├─ examples/router-eval/      ← held-out rule + scorer for a query router (base vs fine-tuned, honestly)
 └─ charts/ · assets/          ← generated result charts · README visuals (regen: make assets)
 ```
 

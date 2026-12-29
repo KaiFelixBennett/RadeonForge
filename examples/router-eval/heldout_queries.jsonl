@@ -1,0 +1,12 @@
+{"query": "Which books do you have in stock?", "level": 0, "type": "overview"}
+{"query": "List all the authors of the documents", "level": 0, "type": "overview"}
+{"query": "Show me your file list", "level": 0, "type": "overview"}
+{"query": "Show me the contents of chapter 7", "level": 1, "type": "specific"}
+{"query": "Summarize part 1", "level": 1, "type": "specific"}
+{"query": "Which chapters does the manual have?", "level": 1, "type": "specific"}
+{"query": "How does a B-tree split work? Show an example", "level": 2, "type": "deep_dive"}
+{"query": "Explain Redis caching in detail", "level": 2, "type": "deep_dive"}
+{"query": "Where is indexing explained?", "level": 2, "type": "search"}
+{"query": "Do you have anything on quantum computing?", "level": 2, "type": "search"}
+{"query": "Are there differences between the SQL and the NoSQL chapters?", "level": 0, "type": "comparison"}
+{"query": "What is the difference between the caching strategies in the two documents?", "level": 0, "type": "comparison"}
