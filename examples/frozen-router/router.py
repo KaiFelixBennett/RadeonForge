@@ -93,7 +93,24 @@ def read_cache(path, texts):
         return x, {"encoder": str(data["encoder"]), "revision": str(data["revision"])}
 
 
-def compare(args, rows, n):
+def paired(truth, before, after, classes):
+    def counts(mask):
+        old = before[mask] == truth[mask]
+        new = after[mask] == truth[mask]
+        return {
+            "both_correct": int((old & new).sum()),
+            "gained": int((~old & new).sum()),
+            "lost": int((old & ~new).sum()),
+            "both_wrong": int((~old & ~new).sum()),
+        }
+
+    return {
+        "total": counts(slice(None)),
+        "by_class": {label: counts(truth == i) for i, label in enumerate(classes)},
+    }
+
+
+def score(cache, rows, n):
     from sklearn.exceptions import ConvergenceWarning
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import confusion_matrix, f1_score
@@ -101,7 +118,7 @@ def compare(args, rows, n):
     from sklearn.neural_network import MLPClassifier
 
     texts = [r["text"] for r in rows]
-    x, meta = read_cache(args.cache, texts)
+    x, meta = read_cache(cache, texts)
     classes, y = np.unique([r["label"] for r in rows], return_inverse=True)
     train = y[:n]
     if np.bincount(train).min() < 4:
@@ -149,7 +166,8 @@ def compare(args, rows, n):
         raise ValueError("No converged candidates")
     winner = max(eligible, key=lambda key: scores[key]["macro_f1"])
     clf = fit(x, np.arange(n), winner)
-    dev = assess(y[n:], clf.predict(x[n:]))
+    pred = clf.predict(x[n:])
+    dev = assess(y[n:], pred)
     report = {
         **meta,
         "data": digest(rows),
@@ -158,6 +176,15 @@ def compare(args, rows, n):
         "selected": winner,
         "dev": dev,
     }
+    return report, y[n:], pred
+
+
+def compare(args, rows, n):
+    report, truth, pred = score(args.cache, rows, n)
+    if getattr(args, "baseline", None):
+        baseline, _, old = score(args.baseline, rows, n)
+        report["baseline"] = baseline
+        report["paired"] = paired(truth, old, pred, report["classes"])
     with args.output.open("x") as f:
         json.dump(report, f, indent=2)
     print(json.dumps(report))
@@ -177,6 +204,7 @@ def main():
     p.add_argument("--limit", type=int, default=1024)
     p = sub.add_parser("compare")
     p.add_argument("cache", type=Path)
+    p.add_argument("--baseline", type=Path, help="Reference encoder cache")
     args = parser.parse_args()
     train, dev = (
         [json.loads(l) for l in path.read_text().splitlines()]

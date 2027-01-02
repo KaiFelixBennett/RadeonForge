@@ -52,3 +52,16 @@ teacher distribution. Only the student embedding is required for student scoring
 These are exploratory dev results. Check rare-class recall and compare against a
 simple rule or lexical model before considering deployment. Review uncertain
 labels independently. No QLoRA compatibility or accuracy claim is implied.
+
+For a paired comparison, supply a reference cache on the same ordered inputs.
+
+~~~sh
+python router.py train.jsonl dev.jsonl /private/pair.json compare /private/s.npz --baseline /private/q.npz
+~~~
+
+Each encoder selects its own head on the same training folds. The report counts
+dev rows that both classifiers got right, only the candidate got right (gained),
+only the baseline got right (lost), or both missed. Counts are grouped by true
+class and summed overall. Two wrong answers can differ. The report omits
+individual predictions. Small gains on a reused dev split need independent
+confirmation.
