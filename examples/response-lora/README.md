@@ -119,3 +119,13 @@ zero-based row numbers and labels. It checks config and head hashes, not
 model weights or tokenizer. Validate new model families for padding effects.
 Use a separate untouched test set before release. Development selection alone
 is insufficient. This head is separate from the generative LoRA adapter.
+
+### Audit a classification run offline
+
+Run `python audit.py evaluation.jsonl report.json` with the exact evaluation
+file used by evaluate.py. This checks the data digest, prediction order and
+metrics and shows how many examples the adapter gained or lost per group.
+An unchanged score can conceal regressions. Use separate groups for synthetic
+and real tasks. Do not select checkpoints on the final evaluation group.
+This checks internal consistency only. Verify weight digests separately and
+review the labels independently. Run `python -m unittest test_audit` for tests.
