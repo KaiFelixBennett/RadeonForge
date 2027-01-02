@@ -94,6 +94,16 @@ def read_cache(path, texts):
 
 
 def paired(truth, before, after, classes):
+    for values in (truth, before, after):
+        if (
+            values.ndim != 1
+            or values.shape != truth.shape
+            or values.dtype.kind not in "iu"
+            or np.any(values < 0)
+            or np.any(values >= len(classes))
+        ):
+            raise ValueError("Expected aligned integer class indices")
+
     def counts(mask):
         old = before[mask] == truth[mask]
         new = after[mask] == truth[mask]

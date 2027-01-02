@@ -90,3 +90,18 @@ class FeatureTests(unittest.TestCase):
         )
         self.assertEqual(counts["by_class"]["A"]["gained"], 1)
         self.assertEqual(counts["by_class"]["B"]["lost"], 1)
+
+    def test_paired_rejects_mismatched_labels(self):
+        import numpy as np
+
+        from router import paired
+
+        truth = np.array([0, 1])
+        for bad in (
+            np.array(["A", "B"]),
+            np.array([0]),
+            np.array([-1, 1]),
+            np.array([0, 2]),
+        ):
+            with self.assertRaises(ValueError):
+                paired(truth, truth, bad, ["A", "B"])
